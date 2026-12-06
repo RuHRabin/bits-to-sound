@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bits to Sound · How a machine makes music out of 0s and 1s</title>
+<meta name="description" content="An interactive look at digital audio. Flip one bit, build a number, draw a waveform, shape a tone, then play a song composed live in your browser. Nothing is recorded.">
+<meta name="author" content="RuHRabin">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bits to Sound">
+<meta property="og:description" content="How a machine makes music out of 0s and 1s. Interactive, built from scratch with the Web Audio API.">
+<meta property="og:image" content="https://ruhrabin.github.io/bits-to-sound/assets/og.png">
+<meta property="og:url" content="https://ruhrabin.github.io/bits-to-sound/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@RuHRabin">
+<meta name="twitter:image" content="https://ruhrabin.github.io/bits-to-sound/assets/og.png">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var m=localStorage.getItem('bts-theme')||'system',t=m==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):m;document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=m}catch(e){}</script>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="navin">
+    <a class="brand" href="#top" aria-label="Bits to Sound, back to top">
+      <img class="logo" src="assets/icons/logo.png" alt="" width="24" height="24">
+      <span>Bits to Sound</span>
+    </a>
+    <nav class="links" id="links" aria-label="Sections"><a href="#air">Air</a><a href="#beats">Beats</a><a href="#bit">Bit</a><a href="#number">Number</a><a href="#sampling">Sampling</a><a href="#depth">Depth</a><a href="#wave">Wave</a><a href="#shape">Shape</a><a href="#song">Song</a></nav>
+    <div class="navr">
+      <button class="chip" id="snd" aria-pressed="true" title="Sound on or off"><i></i><span>Sound on</span></button>
+      <button class="ico" id="themeBtn" aria-label="Switch theme" title="Switch theme"><img class="ic" src="assets/icons/theme.png" alt="" width="18" height="18"></button>
+      <a class="ico" href="https://github.com/RuHRabin" target="_blank" rel="noopener" aria-label="RuHRabin on GitHub"><img class="ic" src="assets/icons/github.png" alt="" width="18" height="18"></a>
+      <a class="ico" href="https://x.com/RuHRabin" target="_blank" rel="noopener" aria-label="RuHRabin on X"><img class="ic" src="assets/icons/x.png" alt="" width="18" height="18"></a>
+    </div>
+  </div>
+  <span class="prog" id="prog"></span>
+</header>
+
+<main class="frame" id="top">
+
+  <section class="sec hero">
+    <div class="glow" aria-hidden="true"></div>
+    <a class="badge" href="#tape"><i></i><em>Live in your browser</em><span>Draw a sound on the tape →</span></a>
+    <h1>How a machine makes music out of <span class="grad">0s and 1s</span></h1>
+    <p class="sub">A hands-on tour of digital audio. Flip one bit, build a number, draw a wave, shape its tone, then play a song composed on the spot. Every sound is calculated live. Nothing is recorded.</p>
+    <div class="ctas"><a class="btn pri" href="#physics">Start the tour</a><a class="btn ghost" href="https://github.com/RuHRabin/bits-to-sound" target="_blank" rel="noopener"><img class="ic" src="assets/icons/github.png" alt="" width="18" height="18">View source</a></div>
+
+    <div class="card tapecard" id="tape">
+      <div class="chead"><span class="mono">bit-tape</span><span class="status mono" id="tstat"><i></i><b id="tlive">Preview</b></span>
+        <div class="hctl"><button id="hlow">Low</button><button id="hhigh">High</button><button id="hstop">Clear</button></div></div>
+      <div class="tapebox" id="tb"><span class="drawhint"><i></i>Drag across the line to draw a sound</span><canvas id="tape1" aria-label="Bit tape. Drag on it to draw a sound."></canvas></div>
+      <div class="cfoot mono"><span>One column = one sample = 16 bits, sign bit on top.</span><span id="tval1"></span></div>
+    </div>
+  </section>
+
+  <section class="sec stats" aria-label="Key numbers">
+    <div><b>44,100</b><span>samples every second</span></div>
+    <div><b>16</b><span>bits in each sample</span></div>
+    <div><b>705,600</b><span>bits a second, per channel</span></div>
+    <div><b>0</b><span>audio files on this page</span></div>
+  </section>
+
+
+  <section class="sec part" id="physics">
+    <span class="tag mono">Part I · Physics</span>
+    <h2>Before any computer touches it, sound is <span class="grad">moving air.</span></h2>
+    <p>Physics describes sound as a pressure wave: a vibrating object squeezes and stretches the air around it, and that pattern travels to your ear. Three numbers describe any simple sound, and you can play with all three below.</p>
+    <div class="trio">
+      <div><b>Frequency</b><span>pushes per second, in hertz. You hear it as pitch.</span></div>
+      <div><b>Amplitude</b><span>how hard each push is. You hear it as loudness.</span></div>
+      <div><b>Wavelength</b><span>the distance between pushes. Set by the speed of sound.</span></div>
+    </div>
+  </section>
+
+  <section class="sec ch" id="air">
+    <div class="txt reveal"><span class="tag mono">Physics · Air</span>
+      <h2>Sound is air being pushed and pulled.</h2>
+      <p>A speaker cone shoves the layer of air in front of it. That layer shoves the next, and a wave of high and low pressure races outward at about 343 metres per second.</p>
+      <p>The air itself hardly goes anywhere. Watch the orange molecules: they only rock back and forth while the pressure travels past them. The band underneath is the pressure your eardrum would feel.</p>
+      <code class="formula">wavelength λ = speed v ÷ frequency f   ·   343 ÷ 440 = 0.78 m</code></div>
+    <div class="lab">
+      <div class="card"><div class="chead"><span class="mono">air · 3 m · slowed right down</span><span class="mono dim" id="aread"></span></div><div class="fig" style="min-height:320px"><canvas id="acv" aria-label="Air molecules moved by a sound wave"></canvas></div></div>
+      <div class="rng"><span>Pitch</span><input id="af" type="range" min="0" max="1000" value="560" aria-label="Pitch"><output id="afo"></output></div>
+      <div class="rng"><span>Volume</span><input id="aa" type="range" min="0" max="1000" value="700" aria-label="Volume"><output id="aao"></output></div>
+      <div class="row"><button class="btn acc" id="aplay" aria-pressed="false">Play this sound</button><span class="note mono">Volume is shown in dBFS, decibels below the loudest a computer can play.</span></div>
+      <div class="card hear">
+        <div class="chead"><span class="mono">experiment · how high can you hear?</span></div>
+        <div class="hearbody">
+          <div class="bigread"><b id="hf">20 kHz</b><span class="mono" id="hsub">top of human hearing</span></div>
+          <div class="hbar" aria-hidden="true"><i id="hmk"></i><span class="mono">20 Hz</span><span class="mono">200</span><span class="mono">2 k</span><span class="mono">20 kHz</span></div>
+          <div class="row"><button class="btn pri" id="hrun">Start the sweep</button><button class="btn ghost" id="hend" disabled>I can't hear it any more</button></div>
+          <p class="note mono" id="hnote">Turn your volume down first. A tone starts at 1 kHz and climbs to 20 kHz over 16 seconds. Press the button the moment it disappears.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec ch" id="beats">
+    <div class="txt reveal"><span class="tag mono">Physics · Interference</span>
+      <h2>Two notes that almost match will throb.</h2>
+      <p>Waves simply add up. Where a peak meets a peak the sound gets louder; where a peak meets a trough they cancel out. Play two notes a few hertz apart and they drift in and out of step, so the loudness pulses.</p>
+      <p>The pulse rate is exactly the difference between the two frequencies. Piano tuners and guitarists use this: they adjust until the throbbing slows and stops. Try it yourself with the tuning game.</p>
+      <code class="formula">sin a + sin b = 2 cos((a−b)/2) · sin((a+b)/2)   →   beats/s = |f₁ − f₂|</code></div>
+    <div class="lab">
+      <div class="card"><div class="chead"><span class="mono">440 Hz + your note = their sum · 1 second</span><span class="mono dim">point at the sum to zoom in</span></div><div class="fig" style="min-height:320px"><canvas id="bcv" aria-label="Two waves and their sum"></canvas></div></div>
+      <div class="rng"><span>Note 2</span><input id="bf" type="range" min="4300" max="4500" value="4430" aria-label="Second note frequency"><output id="bfo"></output></div>
+      <div class="bigread"><b id="bb">3.0</b><span class="mono" id="bsub">beats per second</span></div>
+      <div class="row"><button class="btn acc" id="bplay" aria-pressed="false">Play both notes</button><button class="btn ghost" id="bgame">Tuning game</button></div>
+      <p class="note mono" id="bnote"></p>
+    </div>
+  </section>
+
+  <section class="sec part" id="computing">
+    <span class="tag mono">Part II · Computer science</span>
+    <h2>Turning air into numbers, and <span class="grad">numbers back into air.</span></h2>
+    <p>A microphone turns pressure into a voltage. A converter measures that voltage thousands of times a second and stores each measurement as bits. Playback runs the same chain backwards. Hover over a step to see what it does.</p>
+    <div class="chain" id="chain">
+      <button data-t="Pressure waves in the air hit the microphone.">Air</button>
+      <button data-t="A thin diaphragm moves with the air and turns that movement into a changing voltage.">Microphone</button>
+      <button data-t="The analogue-to-digital converter measures the voltage 44,100 times a second (sampling)…">ADC</button>
+      <button data-t="…and rounds each measurement to a 16-bit number (quantisation). This is the part a computer can store.">Bits</button>
+      <button data-t="The digital-to-analogue converter turns each number back into a voltage and smooths the steps.">DAC</button>
+      <button data-t="The voltage drives a coil and magnet, which pushes the speaker cone.">Speaker</button>
+      <button data-t="The cone pushes the air, and the wave reaches your ear.">Air</button>
+    </div>
+    <p class="note" id="chainnote">Air → Microphone → ADC → Bits → DAC → Speaker → Air</p>
+  </section>
+
+  <section class="sec ch" id="bit">
+    <div class="txt reveal"><span class="tag mono">Computer science · Bit</span>
+      <h2>A speaker only understands one thing: where to put its cone.</h2>
+      <p>One bit gives it two choices, in or out. Flip it once and you hear a click.</p>
+      <p>Flip it 220 times a second and the clicks blur into a buzz. That buzz is a note, and it's the oldest computer sound there is.</p></div>
+    <div class="lab">
+      <div class="bitwrap">
+        <div class="card switch" id="sw" role="button" tabindex="0" aria-label="Flip the bit">0</div>
+        <div class="card spk"><canvas id="spk" aria-label="A speaker cone moving in and out"></canvas></div>
+      </div>
+      <div class="card"><div class="chead"><span class="mono">bit over time</span></div><div class="fig" style="min-height:140px"><canvas id="trace" aria-label="The bit over time"></canvas></div></div>
+      <div class="row"><button class="btn acc" id="buzz">Hold to flip 220× a second</button><span class="note mono" id="bitnote">Tap the big digit.</span></div>
+    </div>
+  </section>
+
+  <section class="sec ch" id="number">
+    <div class="txt reveal"><span class="tag mono">Computer science · Number</span>
+      <h2>Sixteen bits make one exact position.</h2>
+      <p>Line up 16 bits and you get 65,536 positions instead of two. That number is a sample. It says exactly where the cone sits for 1/44,100th of a second.</p>
+      <p>Here's the surprise: hold one number still and you hear nothing. Sound only happens when the number changes.</p></div>
+    <div class="lab">
+      <div class="bits" id="bits" aria-label="Sixteen bits, tap to flip"></div>
+      <div class="card numcard">
+        <div class="val"><b id="num">0</b><span class="mono">signed 16-bit value</span></div>
+        <div class="meter" aria-hidden="true"><i id="mk"></i></div>
+        <div class="ends mono"><span>−32,768 · fully in</span><span>0 · rest</span><span>32,767 · fully out</span></div>
+      </div>
+      <div class="row"><button class="btn pri" id="hold">Hold this number for 1 second</button><button class="btn ghost" id="noise">New random number every sample</button></div>
+      <div class="note mono" id="numnote"></div>
+      <div class="scale mono"><div><b>2</b>positions with 1 bit</div><div><b>256</b>with 8 bits</div><div><b>65,536</b>with 16 bits, CD quality</div></div>
+    </div>
+  </section>
+
+
+  <section class="sec ch" id="sampling">
+    <div class="txt reveal"><span class="tag mono">Computer science · Sampling</span>
+      <h2>A computer can't store a wave, only snapshots of it.</h2>
+      <p>Sampling measures the wave at fixed moments, like the frames of a film. The Nyquist–Shannon theorem says the original can be rebuilt perfectly, as long as you take more than two snapshots per cycle.</p>
+      <p>That's why CDs use 44,100 a second: just over twice the 20 kHz top of human hearing. Push the pitch past half the sample rate and the snapshots fit a slower, wrong wave. That's aliasing, the same trick that makes wagon wheels spin backwards on film.</p>
+      <code class="formula">correct if f &lt; fs ÷ 2   ·   otherwise you hear |f − k·fs|</code></div>
+    <div class="lab">
+      <div class="card"><div class="chead"><span class="mono">real wave · samples · rebuilt wave</span><span class="mono dim" id="snyq"></span></div><div class="fig" style="min-height:300px"><canvas id="scv2" aria-label="A wave, its samples and the wave rebuilt from them"></canvas></div>
+        <div class="cfoot mono legend"><span><i class="l1"></i>real wave</span><span><i class="l2"></i>samples</span><span><i class="l3"></i>what gets rebuilt</span></div></div>
+      <div class="seg" id="fsSeg" role="group" aria-label="Sample rate"><button data-v="8000">8 kHz · phone</button><button data-v="16000">16 kHz</button><button data-v="22050">22.05 kHz</button><button data-v="44100">44.1 kHz · CD</button></div>
+      <div class="rng"><span>Pitch</span><input id="sf" type="range" min="0" max="1000" value="380" aria-label="Signal pitch"><output id="sfo"></output></div>
+      <div class="status-line" id="sstat"></div>
+      <div class="row"><button class="btn ghost" id="sp1" aria-pressed="false">Play the real tone</button><button class="btn acc" id="sp2" aria-pressed="false">Play what was stored</button></div>
+    </div>
+  </section>
+
+  <section class="sec ch" id="depth">
+    <div class="txt reveal"><span class="tag mono">Computer science · Bit depth</span>
+      <h2>Fewer bits mean coarser steps, and you can hear them.</h2>
+      <p>Every sample has to be rounded to the nearest level its bits can hold. With 16 bits there are 65,536 levels and the rounding is tiny. Drop to 4 bits and the wave turns into a staircase; the rounding error becomes a fizzy hiss on top of the sound.</p>
+      <p>Each extra bit doubles the levels and pushes that hiss about 6 decibels quieter. The cost is storage, and that grows just as predictably.</p>
+      <code class="formula">signal-to-noise ≈ 6.02 × bits + 1.76 dB</code></div>
+    <div class="lab">
+      <div class="card"><div class="chead"><span class="mono">rounded wave · rounding error underneath</span><span class="mono dim" id="qread"></span></div><div class="fig" style="min-height:300px"><canvas id="qcv" aria-label="A wave rounded to a number of bits"></canvas></div></div>
+      <div class="rng"><span>Bits</span><input id="qb" type="range" min="1" max="16" value="4" aria-label="Bit depth"><output id="qbo"></output></div>
+      <div class="qstats mono"><div><b id="ql">16</b>levels</div><div><b id="qs">25.8 dB</b>signal-to-noise</div><div><b id="qq">telephone hiss</b>sounds like</div></div>
+      <div class="row"><button class="btn acc" id="qplay" aria-pressed="false">Play at this bit depth</button></div>
+      <div class="card size">
+        <div class="chead"><span class="mono">calculator · how big is a recording?</span></div>
+        <div class="sizebody">
+          <div class="szrow"><span>Sample rate</span><div class="seg" id="zr"><button data-v="22050">22.05k</button><button data-v="44100">44.1k</button><button data-v="48000">48k</button><button data-v="96000">96k</button></div></div>
+          <div class="szrow"><span>Bit depth</span><div class="seg" id="zb"><button data-v="8">8</button><button data-v="16">16</button><button data-v="24">24</button></div></div>
+          <div class="szrow"><span>Channels</span><div class="seg" id="zc"><button data-v="1">Mono</button><button data-v="2">Stereo</button></div></div>
+          <div class="rng"><span>Minutes</span><input id="zm" type="range" min="1" max="10" value="3" aria-label="Minutes"><output id="zmo"></output></div>
+          <div class="bigread"><b id="zsize">31.8 MB</b><span class="mono" id="zsub"></span></div>
+          <p class="note mono">Formats like MP3 and AAC shrink this by around 5–10× by throwing away detail your ears are unlikely to notice. That science is called psychoacoustics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec ch" id="wave">
+    <div class="txt reveal"><span class="tag mono">Computer science · Synthesis</span>
+      <h2>44,100 numbers a second, from one line of maths.</h2>
+      <p>Feed the sine function a clock and it hands back numbers that rise and fall smoothly. Each dot is one sample. Point at one to read its bits.</p>
+      <p>More rises and falls per second means a higher note. What you hear is these exact numbers, calculated by this page, not a built-in instrument.</p>
+      <code class="formula">sample[n] = round(sin(2π · f · n / 44100) · 32767)</code></div>
+    <div class="lab">
+      <div class="card"><div class="chead"><span class="mono">samples · sine</span><span class="mono dim" id="wnote">Point at a dot</span></div><div class="fig"><canvas id="wcv" aria-label="Samples of a sine wave"></canvas></div></div>
+      <div class="rng"><span>Pitch</span><input id="wf" type="range" min="0" max="1000" value="500" aria-label="Pitch"><output id="wfo"></output></div>
+      <div class="rng"><span>Zoom</span><input id="wz" type="range" min="0" max="1000" value="200" aria-label="Zoom"><output id="wzo"></output></div>
+      <div class="row"><button class="btn acc" id="wplay" aria-pressed="false">Play these numbers</button></div>
+    </div>
+  </section>
+
+  <section class="sec ch" id="shape">
+    <div class="txt reveal"><span class="tag mono">Physics + maths · Timbre</span>
+      <h2>The shape of the wave is the colour of the sound.</h2>
+      <p>Same pitch, different shape, different character. A sine is pure, a triangle is soft, a saw is bright and buzzy, a square is hollow, like an old game console.</p>
+      <p>The bars show why. Joseph Fourier proved that any repeating wave is a stack of pure sine waves at whole-number multiples of the pitch. Sharp corners need lots of high ones, called overtones, and more overtones sound brighter. Your inner ear does this split for real: different spots in the cochlea respond to different frequencies.</p>
+      <code class="formula">wave(t) = Σ aₙ · sin(2π · n · f · t)   (Fourier series)</code></div>
+    <div class="lab">
+      <div class="card"><div class="chead"><span class="mono">one shape · two cycles</span><span class="mono dim">220 Hz</span></div><div class="fig" style="min-height:230px"><canvas id="scv" aria-label="One wave shape"></canvas></div></div>
+      <div class="card"><div class="chead"><span class="mono">overtones</span><span class="mono dim">first 16</span></div><div class="fig" style="min-height:130px"><canvas id="hcv" aria-label="Overtones"></canvas></div></div>
+      <div class="seg" id="shapes"><button data-v="0">Sine</button><button data-v="1">Triangle</button><button data-v="2">Saw</button><button data-v="3">Square</button></div>
+      <div class="rng"><span>Morph</span><input id="sm" type="range" min="0" max="3000" value="0" aria-label="Morph between shapes"><output id="smo"></output></div>
+      <div class="row"><button class="btn acc" id="splay" aria-pressed="false">Play this shape</button></div>
+    </div>
+  </section>
+
+  <section class="sec part" id="music">
+    <span class="tag mono">Part III · Music</span>
+    <h2>Physics makes sound. Code makes numbers. <span class="grad">Rules make music.</span></h2>
+    <p>Everything so far has been one tone at a time. The last step is deciding which tones, when and for how long. Music theory supplies the rules, and the computer follows them faster than any player could.</p>
+  </section>
+
+  <section class="sec room" id="song" data-theme="dark">
+    <div class="rglow" aria-hidden="true"></div>
+    <div class="rhead"><div class="reveal"><span class="tag mono">Music · Composition</span><h2>Add rules, and waves become music.</h2></div>
+      <p>Now the machine decides which notes, when and for how long: a key, a chord progression, a melody that wanders but lands on the chord, a bass line and a beat. Every song is new. Click the landscape or press A–K to add your own notes.</p></div>
+    <div class="stage"><canvas id="ridge" aria-label="Sound landscape. Click to play notes."></canvas></div>
+    <div class="hud">
+      <div class="row"><button class="btn acc" id="pp">Play a new song</button><button class="btn ghost" id="nw">Another one</button></div>
+      <div class="chords mono" id="chords" aria-label="Chord progression"></div>
+      <div class="seg" id="moods" role="group" aria-label="Mood"></div>
+    </div>
+    <div class="tape2"><canvas id="tape2" aria-label="The real bits going to your speakers"></canvas></div>
+    <div class="cfoot mono rfoot"><span id="meta"></span><span id="tval2"></span></div>
+  </section>
+
+  <section class="sec end">
+    <h2>Air becomes bits. Bits become air. <span class="grad">Rules make it music.</span></h2>
+    <p>That's the whole journey, from the physics of a pressure wave to the code that writes a song, 44,100 times a second. Built from scratch with the Web Audio API and Canvas: no libraries, no recordings.</p>
+    <div class="ctas"><a class="btn pri" href="https://github.com/RuHRabin/bits-to-sound" target="_blank" rel="noopener">★ Star on GitHub</a><a class="btn ghost" href="https://x.com/RuHRabin" target="_blank" rel="noopener">Follow @RuHRabin</a></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="footin">
+    <div class="fl"><a class="brand" href="#top"><img class="logo" src="assets/icons/logo.png" alt="" width="24" height="24"><span>Bits to Sound</span></a>
+      <span class="mono dim">Designed and built by <a href="https://github.com/RuHRabin" target="_blank" rel="noopener">RuHRabin</a></span></div>
+    <nav class="fnav mono" aria-label="Elsewhere"><a href="https://github.com/RuHRabin" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/RuHRabin" target="_blank" rel="noopener">X</a><a href="https://github.com/RuHRabin/bits-to-sound" target="_blank" rel="noopener">Source</a><a href="https://github.com/RuHRabin/bits-to-sound/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></nav>
+    <div class="seg themes" id="themes" role="group" aria-label="Theme"><button data-m="system">System</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
