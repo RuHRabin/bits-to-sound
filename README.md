@@ -83,15 +83,6 @@ npx serve .            # or: python3 -m http.server 8000
 
 Then open the address it prints. Opening `index.html` straight from disk also works.
 
-## Deploy to GitHub Pages
-
-1. Push this folder to a repository named `bits-to-sound`.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, then pick `main` and `/ (root)`.
-4. After about a minute the site is live at `https://ruhrabin.github.io/bits-to-sound/`.
-
-If you use another name or domain, update the `og:image`, `og:url` and `twitter:image` tags in `index.html` so link previews work.
-
 ## Project structure
 
 ```
