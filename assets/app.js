@@ -248,10 +248,11 @@ view('wcv', v => {
   }
   if (hov >= 0 && v.frame++ % 3 === 0) { const q = q16(Math.sin(2 * Math.PI * f * hov / SR)); $('wnote').textContent = `#${hov} → ${bin16(q)} = ${fmt(q)}`; }
 });
+// the sound may have been stopped while a timer waited, so each one checks before it plays
 let rT = null;
 function wUpd() {
   $('wfo').textContent = Math.round(fOf()) + ' Hz'; $('wzo').textContent = zOf() + ' samples';
-  if (loops.wave.on) { clearTimeout(rT); rT = setTimeout(() => loops.wave.play(p => Math.sin(2 * Math.PI * p), fOf()), 40); }
+  if (loops.wave.on) { clearTimeout(rT); rT = setTimeout(() => { if (loops.wave.on) loops.wave.play(p => Math.sin(2 * Math.PI * p), fOf()); }, 40); }
 }
 $('wf').addEventListener('input', wUpd); $('wz').addEventListener('input', wUpd); wUpd();
 $('wplay').addEventListener('click', () => {
@@ -272,7 +273,7 @@ function sUpd() {
   const M = 256, x = []; for (let i = 0; i < M; i++) x.push(fn(i / M)); let mx = 0;
   for (let k = 1; k <= 16; k++) { let re = 0, im = 0; for (let i = 0; i < M; i++) { re += x[i] * Math.cos(2 * Math.PI * k * i / M); im += x[i] * Math.sin(2 * Math.PI * k * i / M); } harm[k - 1] = Math.hypot(re, im); mx = Math.max(mx, harm[k - 1]); }
   harm = harm.map(v => v / (mx || 1));
-  if (loops.shape.on) { clearTimeout(rT); rT = setTimeout(() => loops.shape.play(fn, 220), 40); }
+  if (loops.shape.on) { clearTimeout(rT); rT = setTimeout(() => { if (loops.shape.on) loops.shape.play(fn, 220); }, 40); }
 }
 $('sm').addEventListener('input', sUpd);
 $('shapes').addEventListener('click', e => {
@@ -486,7 +487,7 @@ function qStart() { const old = qSrc; A(); const s = ac.createBufferSource(), g 
 function qUpd() {
   const N = qN(), L = Math.pow(2, N); $('qbo').textContent = N + (N === 1 ? ' bit' : ' bits'); $('ql').textContent = fmt(L); $('qs').textContent = (6.02 * N + 1.76).toFixed(1) + ' dB'; $('qq').textContent = qFeel(N);
   $('qread').textContent = N === 16 ? 'CD quality' : N === 8 ? 'early computers and consoles' : '';
-  if (qSrc) { clearTimeout(qT); qT = setTimeout(qStart, 60); }
+  if (qSrc) { clearTimeout(qT); qT = setTimeout(() => { if (qSrc) qStart(); }, 60); }
 }
 $('qb').addEventListener('input', qUpd);
 $('qplay').addEventListener('click', () => { if (qSrc) { qStop(); return; } quiet('depth'); qStart(); });
